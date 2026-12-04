@@ -13,6 +13,10 @@ use super::{
     sparse_channel, stack, udim,
 };
 
+/// Farthest an island-padding texel looks for covered texels (texels): the shader tests the whole
+/// search window, 2 * radius + 1 columns, with one 32-bit mask
+const MAX_PADDING_SEARCH_RADIUS: u32 = 15;
+
 #[derive(Debug)]
 pub struct CompositeProgram {
     pub(super) underlay: Option<Arc<MaterialUnderlay>>,
@@ -139,7 +143,7 @@ impl CompositeProgram {
 
     /// Let the shader sample the nearest covered UV texel for island padding.
     pub fn set_coverage(&mut self, coverage: Arc<UvGBuffer>, radius: u32) {
-        self.coverage = Some((coverage, if self.mask_preview { 0 } else { radius.min(15) }));
+        self.coverage = Some((coverage, if self.mask_preview { 0 } else { radius.min(MAX_PADDING_SEARCH_RADIUS) }));
     }
 
     /// Seam samples can be outside the current band's neighbourhood and filter fields.
