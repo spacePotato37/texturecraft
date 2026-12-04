@@ -2187,6 +2187,8 @@ pub(crate) mod tests {
             execute(&mut original, "textureSet.settings", &json!({"ts":ts,"uvPadding":"2d"})).unwrap();
             execute(&mut original, "textureSet.select", &json!({"ts":ts})).unwrap();
             execute(&mut original, "layer.add.fill", &json!({"color":color})).unwrap();
+            // Exercise texture recreation with a nonuniform stack while keeping Base Color easy to check.
+            execute(&mut original, "layer.fill.set", &json!({"channel":"roughness","procedural":"clouds","scale":4})).unwrap();
         }
         let mut session = Session::from_project_bytes(&original.to_project_bytes().unwrap()).unwrap();
         drop(original);
